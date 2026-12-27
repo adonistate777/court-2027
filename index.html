@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Court 2027</title>
+<meta name="claude:search" content="A personal daily habit and streak tracker for 2027, drawn as a pickleball court. You tap zones of the court to fill them as daily habits get done, run 90-minute deep work blocks against a 4 PM stop, and see the whole year fill in day by day. It also tracks monthly net profit and yearly milestones. Green ground, blue court, optic yellow ball. Also called a habit tracker, streak app or accountability tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Court 2027">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<section id="v-today">
+  <div class="today">
+    <div>
+      <div class="date"><button id="prev" aria-label="Previous day">‹</button><b id="date"></b><button id="next" aria-label="Next day">›</button></div>
+      <div class="head">
+        <div id="score" aria-label="Points today">0</div>
+        <p id="status" aria-live="polite"></p>
+        <div class="chain"><b id="chain">0</b><span class="soft">day chain</span></div>
+      </div>
+      <div class="court">
+        <button class="zone" id="z-body" data-f="body"><span><strong>Morning floor</strong><small>20 pushups, 50 situps</small></span></button>
+        <button class="zone" id="z-ship" data-f="ship"><span><strong>Ship Block 1 first</strong><small>Live revenue asset, before any AI tinkering</small></span></button>
+        <div class="zone kit" id="z-deep">
+          <span><strong>Deep work, 3 × 90 minutes</strong></span>
+          <div class="row"><button class="tog" data-b="b1">1</button><button class="tog" data-b="b2">2, the floor</button><button class="tog" data-b="b3">3</button></div>
+        </div>
+        <button class="net" id="net"><span id="ball"></span><span id="nettext"></span></button>
+        <button class="zone kit reset" id="z-clean" data-f="clean"><span><strong>Clean reset</strong><small id="cleantext"></small></span><b id="cleann">0</b></button>
+        <button class="zone" id="z-fast" data-f="fast"><span><strong>14:10 food window</strong><small id="window"></small></span></button>
+        <div class="zone" id="z-inputs"><strong>Clean inputs</strong><div class="row"><button class="tog" data-f="sugar">No sugar</button><button class="tog" data-f="social">Social under 2h</button></div></div>
+      </div>
+      <div class="zone apron" id="z-base"><strong>Sleep + movement</strong><div class="row"><button class="tog" data-f="up">Up by 10:00 AM</button><button class="tog" data-f="move">Moved today</button></div></div>
+    </div>
+
+    <div class="side">
+      <div id="deep">
+        <div id="running" hidden>
+          <h2 id="runtitle"></h2>
+          <div id="clock" role="timer"></div>
+          <div class="bar"><i id="runbar"></i></div>
+          <div class="btns" id="runbtns"><button class="btn alt" id="pause">Pause</button><button class="btn alt" id="finish">Finish now</button></div>
+          <div class="btns" id="endbtns"><button class="btn" id="end-live">Yes, it's live</button><button class="btn alt" id="end-count">Count it, not live yet</button><button class="btn alt" id="end-drop">Don't count it</button></div>
+        </div>
+        <div id="plan">
+          <h2>Deep work outputs</h2>
+          <p class="soft">Name the thing that will exist when the block ends.</p>
+          <div id="rows"></div>
+          <div class="btns" id="startbtns"><button class="btn" id="start"></button><button class="btn alt" id="start2"></button></div>
+          <p class="soft" id="starthint" style="margin-top:10px" aria-live="polite"></p>
+        </div>
+      </div>
+      <div>
+        <h2>Moved with</h2>
+        <div class="chips" id="moves"></div>
+        <div class="wake"><label>Woke up at<input type="time" id="wake"></label><p class="soft" id="wakehint"></p></div>
+      </div>
+      <div>
+        <h2>Close the day</h2>
+        <label>What moved the business today?<input id="note" maxlength="280" autocomplete="off"></label>
+        <label><span id="tmlabel">Tomorrow's Block 1</span><input id="tomorrow" maxlength="160" autocomplete="off" placeholder="Decide it tonight, start on it tomorrow"></label>
+      </div>
+      <button class="next" id="nextms"><span class="soft">Next milestone</span><h3 id="nexttext"></h3></button>
+    </div>
+  </div>
+</section>
+
+<section id="v-year" hidden>
+  <h1 id="yhead"></h1>
+  <p class="soft" id="ysub" style="margin-top:8px"></p>
+  <div id="grid"></div>
+  <div class="key"><span style="--c:var(--court)">Logged, under 70</span><span style="--c:var(--ball)">Won, 70 or more</span><span style="--c:#fff">Full 100</span></div>
+  <div class="figs" id="figs"></div>
+  <div class="cols">
+    <div><h2 id="weak"></h2><div id="rates"></div></div>
+    <div>
+      <h2>This week</h2><p id="week" class="soft" style="margin-top:6px"></p>
+      <label>The one thing to change next week<input id="weeknote" maxlength="280" autocomplete="off"></label>
+      <p id="lastweek" class="soft" style="margin-top:12px"></p>
+    </div>
+    <div><h2 id="shiphead"></h2><div id="shipped"></div><button class="live" id="more" style="padding:0">Show all</button></div>
+    <div>
+      <h2>Rules and backup</h2>
+      <details><summary>How a day is scored</summary>
+        <p>The points follow your 70/20/10 split. Business: shipping first is 30, and blocks are 15, 30 or 40 for one, two or three. Health: pushups, food window, clean inputs and sleep + movement are 5 each. Frame: the clean reset is 10.</p>
+        <p>70 points with the pushups done wins the day. Shipping first, two blocks, the pushups and one more health zone gets you there.</p></details>
+      <details><summary>How the chains work</summary>
+        <p>The day chain counts won days. One miss is forgiven, two in a row end it. The clean reset is strict: any day not marked clean starts it again, and your best run is kept.</p>
+        <p>Each day runs 4:00 AM to 4:00 AM, so a late night still logs to the right day. You can go back and fix any past day.</p></details>
+      <label>Open a past day<input type="date" id="goto"></label>
+      <div class="btns"><button class="btn alt" id="copy">Copy a backup</button><button class="btn alt" id="restore">Restore backup</button></div>
+      <p class="soft" id="copied" aria-live="polite" style="margin-top:8px"></p>
+    </div>
+  </div>
+</section>
+
+<section id="v-milestones" hidden>
+  <h1 id="mhead"></h1>
+  <p class="soft" id="msub" style="margin-top:8px"></p>
+  <div id="bars"><div id="tier"></div></div>
+  <div class="mlab" id="mlab"></div>
+  <div class="mform"><h3 id="mname"></h3><label>Net profit<input id="net-in" inputmode="text" autocomplete="off" placeholder="Not logged"></label><label>MRR<input id="mrr-in" inputmode="text" autocomplete="off" placeholder="Not logged"></label></div>
+  <p class="soft" id="merr" aria-live="polite" style="margin-top:8px">Log it once, when the month closes.</p>
+  <div id="list"></div>
+</section>
+
+</main>
+<div id="sync" role="status" hidden></div>
+<nav><button data-v="today">Today</button><button data-v="year">Year</button><button data-v="milestones">Milestones</button></nav>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
