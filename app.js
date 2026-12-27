@@ -108,10 +108,11 @@ function drawToday() {
   all('#v-today [data-f]').forEach(b => press(b, d[b.dataset.f]));
   all('#v-today [data-b]').forEach(b => press(b, (d[b.dataset.b] || {}).done));
   all('#moves [data-m]').forEach(b => press(b, (d.moves || {})[b.dataset.m]));
-  const run = L.cleanRun(day, sel), best = L.bestClean(day, today, first);
+  const run = L.cleanRun(day, sel), best = L.bestClean(day, today, first), cr = L.cleanRate(day, today, first);
   $('cleann').textContent = run;
   $('clean-top').textContent = L.cleanRun(day, today);
-  $('cleantext').textContent = run >= 30 ? `Dopamine reset, ${run} days. Target passed.` : `Dopamine reset, ${plural(30 - run, 'day')} to go${best > run ? `, best run ${best}` : ''}`;
+  const rateTxt = cr.total ? ` · ${cr.clean}/${cr.total} (${cr.pct}%)` : '';
+  $('cleantext').textContent = (run >= 30 ? `Dopamine reset, ${run} days. Target passed.` : `Dopamine reset, ${plural(30 - run, 'day')} to go${best > run ? `, best ${best}` : ''}`) + rateTxt;
   const win = L.foodWindow(d.wake);
   $('window').textContent = win ? `Eat ${time(win[0])} to ${time(win[1])}` : 'Nothing for 3h after waking or 3h before bed';
   $('wakehint').textContent = win ? 'Last food time assumes 8 hours of sleep.' : 'Sets your food window.';

@@ -68,6 +68,17 @@
     for (let k = first; k <= today; k = addDays(k, 1)) { n = (get(k) || {}).clean ? n + 1 : 0; best = Math.max(best, n); }
     return best;
   }
+  function cleanRate(get, today, first) {
+    const start = addDays(today, -29) > first ? addDays(today, -29) : first;
+    let clean = 0, total = 0;
+    for (let k = start; k <= today; k = addDays(k, 1)) {
+      const ok = !!(get(k) || {}).clean;
+      if (k === today && !ok) continue;
+      total++;
+      if (ok) clean++;
+    }
+    return { clean, total, pct: total ? Math.round((100 * clean) / total) : null };
+  }
 
   function stopInfo(ts, done) {
     const today = dayKey(ts), stop = at(today, STOP), left = stop - ts;
@@ -93,6 +104,6 @@
   }
 
   const api = { H, MIN, STOP, WIN, BLOCK, TIERS, ZONES, fmt, parse, addDays, dayKey, at, weekStart, merge, blocks, score, won,
-    chain, bestChain, cleanRun, bestClean, stopInfo, remaining, foodWindow, money };
+    chain, bestChain, cleanRun, bestClean, cleanRate, stopInfo, remaining, foodWindow, money };
   if (typeof module !== 'undefined') module.exports = api; else root.L = api;
 })(this);
