@@ -110,6 +110,7 @@ function drawToday() {
   all('#moves [data-m]').forEach(b => press(b, (d.moves || {})[b.dataset.m]));
   const run = L.cleanRun(day, sel), best = L.bestClean(day, today, first);
   $('cleann').textContent = run;
+  $('clean-top').textContent = L.cleanRun(day, today);
   $('cleantext').textContent = run >= 30 ? `Dopamine reset, ${run} days. Target passed.` : `Dopamine reset, ${plural(30 - run, 'day')} to go${best > run ? `, best run ${best}` : ''}`;
   const win = L.foodWindow(d.wake);
   $('window').textContent = win ? `Eat ${time(win[0])} to ${time(win[1])}` : 'Nothing for 3h after waking or 3h before bed';
@@ -293,6 +294,21 @@ document.addEventListener('click', e => {
       } catch (e) {
         $('copied').textContent = 'Invalid JSON backup. Nothing changed.';
       }
+      return;
+    }
+    case 'reset-day': {
+      if (!confirm('Clear all taps for ' + nice(sel, { month: 'short', day: 'numeric' }) + '?')) return;
+      delete docs['d-' + sel]; delete pend['d-' + sel]; delete flying['d-' + sel];
+      keep(); draw();
+      $('copied').textContent = 'Cleared ' + nice(sel, { month: 'short', day: 'numeric' }) + '.';
+      return;
+    }
+    case 'reset-all': {
+      if (!confirm('Wipe ALL Court 2027 data and start completely fresh?')) return;
+      docs = {}; pend = {}; flying = {};
+      try { localStorage.removeItem(LS); } catch (e) {}
+      draw();
+      $('copied').textContent = 'All data cleared.';
       return;
     }
   }

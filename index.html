@@ -22,7 +22,10 @@
       <div class="head">
         <div id="score" aria-label="Points today">0</div>
         <p id="status" aria-live="polite"></p>
-        <div class="chain"><b id="chain">0</b><span class="soft">day chain</span></div>
+        <div class="chains">
+          <div class="chain"><b id="chain">0</b><span class="soft">day chain</span></div>
+          <div class="chain clean-head"><b id="clean-top">0</b><span class="soft">clean</span></div>
+        </div>
       </div>
       <div class="court">
         <button class="zone" id="z-body" data-f="body"><span><strong>Morning floor</strong><small>20 pushups, 50 situps</small></span></button>
@@ -94,7 +97,7 @@
         <p>The day chain counts won days. One miss is forgiven, two in a row end it. The clean reset is strict: any day not marked clean starts it again, and your best run is kept.</p>
         <p>Each day runs 4:00 AM to 4:00 AM, so a late night still logs to the right day. You can go back and fix any past day.</p></details>
       <label>Open a past day<input type="date" id="goto"></label>
-      <div class="btns"><button class="btn alt" id="copy">Copy a backup</button><button class="btn alt" id="restore">Restore backup</button></div>
+      <div class="btns"><button class="btn alt" id="copy">Copy a backup</button><button class="btn alt" id="restore">Restore backup</button><button class="btn alt" id="reset-day">Reset today</button><button class="btn alt" id="reset-all">Reset all</button></div>
       <p class="soft" id="copied" aria-live="polite" style="margin-top:8px"></p>
     </div>
   </div>
