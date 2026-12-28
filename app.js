@@ -57,7 +57,7 @@ async function connect() {
 /* ---------- state ---------- */
 let today = L.dayKey(now()), sel = today, view = 'today', month = null, showAll = false, wasWon = null, wasDay = '';
 const firstKey = () => { const k = [...Object.keys(docs), ...Object.keys(pend), ...Object.keys(flying)].filter(k => k.startsWith('d-')).map(k => k.slice(2)).sort()[0]; return k && k < today ? k : today; };
-const time = t => { const d = typeof t === 'string' ? new Date('2027-01-01T' + t) : new Date(t); return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+const time = t => (typeof t === 'string' ? new Date('2027-01-01T' + t + ':00+08:00') : new Date(t)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Macau' });
 const nice = (k, o) => L.parse(k).toLocaleDateString('en-US', o || { weekday: 'long', month: 'long', day: 'numeric' });
 const dur = ms => { const m = Math.max(0, Math.ceil(ms / L.MIN)), h = Math.floor(m / 60); return (h ? h + 'h ' : '') + (m % 60) + 'm'; };
 const usd = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -251,7 +251,7 @@ function endBlock(count, live) {
 }
 function toggle(f) {
   const d = day(sel), v = !d[f], p = { [f]: v };
-  if (f === 'up' && v && sel === today && !d.wake) { const t = new Date(now()); if (t.getHours() >= 4 && t.getHours() < 10) p.wake = t.toTimeString().slice(0, 5); }
+  if (f === 'up' && v && sel === today && !d.wake) { const t = new Date(now() + 8 * L.H); if (t.getUTCHours() >= 4 && t.getUTCHours() < 10) p.wake = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); }
   save('d-' + sel, p);
 }
 document.addEventListener('click', e => {

@@ -1,18 +1,20 @@
 // Pure rules: dates, scoring, chains, money. No DOM, so node can test it (test.js).
 (function (root) {
   const H = 3600e3, MIN = 60e3;
-  const DAY_START = 4;   // a day runs 4:00 AM to 4:00 AM, so a late night still counts as today
-  const STOP = 16;       // hard stop, 4:00 PM
+  const TZ_OFF = 8 * H;  // Macau (Asia/Macau, fixed UTC+8, no DST)
+  const DAY_START = 4;   // a day runs 4:00 AM to 4:00 AM Macau time, so a late night still counts as today
+  const STOP = 16;       // hard stop, 4:00 PM Macau time
   const WIN = 70;        // points that win a day (pushups also required)
   const BLOCK = 90;      // minutes
   const TIERS = [10000, 30000, 75000];
 
   const pad = n => String(n).padStart(2, '0');
   const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const fmtUTC = d => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return fmt(d); };
-  const dayKey = ts => { const d = new Date(ts); if (d.getHours() < DAY_START) d.setDate(d.getDate() - 1); return fmt(d); };
-  const at = (k, h) => { const d = parse(k); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const dayKey = ts => { const d = new Date(ts + TZ_OFF); if (d.getUTCHours() < DAY_START) d.setUTCDate(d.getUTCDate() - 1); return fmtUTC(d); };
+  const at = (k, h) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d, h, 0, 0, 0) - TZ_OFF; };
   const weekStart = k => addDays(k, -((parse(k).getDay() + 6) % 7)); // Monday
 
   const isObj = v => v && typeof v === 'object' && !Array.isArray(v);

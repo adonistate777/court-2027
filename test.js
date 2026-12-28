@@ -25,7 +25,7 @@ const C = (...n) => { const o = {}; n.forEach(i => o[L.addDays('2027-03-10', -i)
 A.equal(L.cleanRun(C(0, 1, 2, 4), '2027-03-10'), 3); A.equal(L.cleanRun(C(1, 2), '2027-03-10'), 2);
 A.equal(L.cleanRun(C(2, 3), '2027-03-10'), 0); A.equal(L.bestClean(C(0, 2, 3, 4), '2027-03-10', '2027-03-01'), 3);
 
-const T = (...a) => new Date(...a).getTime();
+const T = (y, m, d, h = 0, mi = 0) => Date.UTC(y, m, d, h, mi) - 8 * L.H;
 A.equal(L.dayKey(T(2027, 0, 2, 2, 30)), '2027-01-01', '2:30 AM is still yesterday');
 A.equal(L.dayKey(T(2027, 0, 1, 1, 0)), '2026-12-31'); A.equal(L.dayKey(T(2027, 0, 2, 4, 0)), '2027-01-02');
 A.equal(L.addDays('2027-03-14', 1), '2027-03-15'); A.equal(L.addDays('2027-11-07', 1), '2027-11-08');
