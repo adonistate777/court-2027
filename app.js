@@ -94,8 +94,17 @@ function drawToday() {
   const ch = L.chain(day, today, first), n = L.blocks(d);
   $('date').textContent = isNow ? nice(sel) : nice(sel, { weekday: 'short', month: 'short', day: 'numeric' }) + ' (past day)';
   $('next').disabled = isNow;
+  $('sfx').setAttribute('aria-pressed', !muted());
+  const b1Out = (d.b1 || {}).out;
+  const showMorning = isNow && !d.locked && s === 0;
+  $('morning').hidden = !showMorning;
+  if (showMorning) {
+    $('morning').innerHTML = `<div><strong>READY TO SERVE</strong><span>${b1Out ? 'Block 1 queued: ' + esc(b1Out) : 'Name Block 1 below & win the first 90 minutes.'}</span></div>`;
+  }
   $('score').textContent = s; $('chain').textContent = ch.n;
-  $('status').textContent = s >= 100 ? 'Full court. Nothing left on the table.'
+  $('bank-badge').hidden = !d.locked;
+  $('status').textContent = d.locked ? (s >= 100 ? 'Full court banked. Clean sweep.' : w ? 'Day won & banked. Rest up for tomorrow.' : `Day banked at ${s} pts. Fresh court tomorrow.`)
+    : s >= 100 ? 'Full court. Bank the day when ready.'
     : w ? `Day won. ${100 - s} more fills the court.`
     : s >= L.WIN ? 'Only the pushups stand between you and the win.'
     : !isNow ? `${L.WIN - s} short of a win.`
@@ -123,6 +132,17 @@ function drawToday() {
   }
   put($('note'), d.note); put($('tomorrow'), (day(L.addDays(sel, 1)).b1 || {}).out);
   $('tmlabel').textContent = isNow ? "Tomorrow's Block 1" : "The next day's Block 1";
+  const bankBtn = $('bank'), rec = $('receipt');
+  bankBtn.hidden = !!d.locked; rec.hidden = !d.locked;
+  if (!d.locked) {
+    bankBtn.textContent = s >= 100 ? 'LOCK & BANK FULL COURT · 100 PTS' : w ? `LOCK & BANK WIN · ${s} PTS` : `LOCK & BANK DAY · ${s} PTS`;
+  } else {
+    const nextB1 = (day(L.addDays(sel, 1)).b1 || {}).out;
+    rec.innerHTML = `<div class="receipt-top"><strong>${w ? 'MATCH WON · BANKED' : 'DAY BANKED'}</strong><span class="soft">${nice(sel, { month: 'short', day: 'numeric' })}</span></div>`
+      + `<div class="receipt-grid"><div><b>${s}</b><span>points</span></div><div><b>${ch.n}</b><span>day chain</span></div><div><b>${run}</b><span>clean</span></div></div>`
+      + (nextB1 ? `<p class="soft">Next Block 1: <span style="color:var(--text)">${esc(nextB1)}</span></p>` : `<p class="soft">Tip: set tomorrow's Block 1 above so you wake up locked in.</p>`)
+      + `<button class="unlock" id="unlock">Unlock to edit</button>`;
+  }
   const nx = MS.find(m => !msDone(m)); $('nexttext').textContent = nx ? nx.t : 'Every 2027 milestone is done';
   tick();
 }
@@ -230,8 +250,22 @@ function show(v) {
 }
 const go = k => { document.activeElement.blur(); sel = k > today ? today : k; };
 let audio, beepFor = 0;
+const muted = () => !!get('app').muted;
+function tone(freq, dur, vol = .14, delay = 0, type = 'triangle') {
+  if (muted()) return;
+  try {
+    audio = audio || new (window.AudioContext || webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const s = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + delay;
+    s.type = type; s.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(g).connect(audio.destination); s.start(t); s.stop(t + dur);
+  } catch (e) {}
+}
+const sfxTap = on => on ? (tone(520, .06, .12), tone(780, .08, .1, .04)) : tone(300, .06, .08);
+const sfxBank = win => win ? [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .24, .16, i * .08)) : [440, 554.37, 659.25].forEach((f, i) => tone(f, .2, .14, i * .08));
 function beep() {
-  try { [0, .25, .5].forEach(o => { const s = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + o; s.frequency.value = 880; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .2); s.connect(g).connect(audio.destination); s.start(t); s.stop(t + .2); }); } catch (e) {}
+  try { [0, .25, .5].forEach(o => tone(880, .2, .22, o, 'sine')); } catch (e) {}
 }
 function start(len) {
   const d = day(today), k = ['b1', 'b2', 'b3'].find(k => !(d[k] || {}).done), inp = $('out' + k[1]);
@@ -252,6 +286,7 @@ function endBlock(count, live) {
 function toggle(f) {
   const d = day(sel), v = !d[f], p = { [f]: v };
   if (f === 'up' && v && sel === today && !d.wake) { const t = new Date(now() + 8 * L.H); if (t.getUTCHours() >= 4 && t.getUTCHours() < 10) p.wake = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); }
+  sfxTap(v);
   save('d-' + sel, p);
 }
 document.addEventListener('click', e => {
@@ -260,7 +295,7 @@ document.addEventListener('click', e => {
   if (z && e.clientX) { const r = z.getBoundingClientRect(); z.style.setProperty('--x', e.clientX - r.left + 'px'); z.style.setProperty('--y', e.clientY - r.top + 'px'); }
   if (D.v) { history.replaceState(null, '', '#' + D.v); return show(D.v); }
   if (D.f) return toggle(D.f);
-  if (D.b) { const on = !(day(sel)[D.b] || {}).done; return save('d-' + sel, { [D.b]: on ? { done: true } : { done: false, live: false } }); }
+  if (D.b) { const on = !(day(sel)[D.b] || {}).done; sfxTap(on); return save('d-' + sel, { [D.b]: on ? { done: true } : { done: false, live: false } }); }
   if (D.live) return save('d-' + sel, { [D.live]: { live: !(day(sel)[D.live] || {}).live } });
   if (D.m) { const m = L.merge(day(sel).moves, { [D.m]: !(day(sel).moves || {})[D.m] }); return save('d-' + sel, { moves: { [D.m]: m[D.m] }, move: Object.values(m).some(Boolean) }); }
   if (D.month) { document.activeElement.blur(); month = +D.month; return draw(); }
@@ -270,6 +305,15 @@ document.addEventListener('click', e => {
   switch (b.id) {
     case 'prev': go(L.addDays(sel, -1)); return draw();
     case 'next': go(L.addDays(sel, 1)); return draw();
+    case 'sfx': return save('app', { muted: !muted() });
+    case 'bank': {
+      [...waits.keys()].forEach(commit);
+      const d = day(sel), w = L.won(d);
+      sfxBank(w);
+      document.body.classList.remove('banked-flash'); void document.body.offsetWidth; document.body.classList.add('banked-flash');
+      return save('d-' + sel, { locked: true, bankedAt: now() });
+    }
+    case 'unlock': return save('d-' + sel, { locked: false });
     case 'net': return $('deep').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     case 'start': return start(startLens[0]);
     case 'start2': return start(startLens[1]);

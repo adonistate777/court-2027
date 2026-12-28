@@ -18,9 +18,10 @@
 <section id="v-today">
   <div class="today">
     <div>
-      <div class="date"><button id="prev" aria-label="Previous day">‹</button><b id="date"></b><button id="next" aria-label="Next day">›</button></div>
+      <div class="date"><button id="prev" aria-label="Previous day">‹</button><b id="date"></b><div class="date-r"><button id="sfx" class="sfx" aria-label="Toggle sound">♪</button><button id="next" aria-label="Next day">›</button></div></div>
+      <div id="morning" class="morning" hidden></div>
       <div class="head">
-        <div id="score" aria-label="Points today">0</div>
+        <div class="score-wrap"><div id="score" aria-label="Points today">0</div><span id="bank-badge" class="bank-badge" hidden>BANKED</span></div>
         <p id="status" aria-live="polite"></p>
         <div class="chains">
           <div class="chain"><b id="chain">0</b><span class="soft">day chain</span></div>
@@ -68,6 +69,10 @@
         <h2>Close the day</h2>
         <label>What moved the business today?<input id="note" maxlength="280" autocomplete="off"></label>
         <label><span id="tmlabel">Tomorrow's Block 1</span><input id="tomorrow" maxlength="160" autocomplete="off" placeholder="Decide it tonight, start on it tomorrow"></label>
+        <div id="bank-wrap" class="bank-wrap">
+          <button class="btn bank-btn" id="bank"></button>
+          <div id="receipt" class="receipt" hidden></div>
+        </div>
       </div>
       <button class="next" id="nextms"><span class="soft">Next milestone</span><h3 id="nexttext"></h3></button>
     </div>
