@@ -95,11 +95,12 @@ function drawToday() {
   $('date').textContent = isNow ? nice(sel) : nice(sel, { weekday: 'short', month: 'short', day: 'numeric' }) + ' (past day)';
   $('next').disabled = isNow;
   $('sfx').setAttribute('aria-pressed', !muted());
-  const b1Out = (d.b1 || {}).out;
-  const showMorning = isNow && !d.locked && s === 0;
+  const b1 = d.b1 || {}, b1Out = b1.out;
+  const showMorning = isNow && !d.locked && !b1.done;
   $('morning').hidden = !showMorning;
   if (showMorning) {
-    $('morning').innerHTML = `<div><strong>READY TO SERVE</strong><span>${b1Out ? 'Block 1 queued: ' + esc(b1Out) : 'Name Block 1 below & win the first 90 minutes.'}</span></div>`;
+    $('morning').innerHTML = `<div><strong>${b1Out ? "TODAY'S BLOCK 1" : 'READY TO SERVE'}</strong><span>${b1Out ? esc(b1Out) : 'Name Block 1 below & win the first 90 minutes.'}</span></div>`
+      + (b1Out ? `<button class="morning-go" id="go-b1">Start B1</button>` : '');
   }
   $('score').textContent = s; $('chain').textContent = ch.n;
   $('bank-badge').hidden = !d.locked;
@@ -122,10 +123,7 @@ function drawToday() {
   $('clean-top').textContent = L.cleanRun(day, today);
   const rateTxt = cr.total ? ` · ${cr.clean}/${cr.total} (${cr.pct}%)` : '';
   $('cleantext').textContent = (run >= 30 ? `Dopamine reset, ${run} days. Target passed.` : `Dopamine reset, ${plural(30 - run, 'day')} to go${best > run ? `, best ${best}` : ''}`) + rateTxt;
-  const win = L.foodWindow(d.wake);
-  $('window').textContent = win ? `Eat ${time(win[0])} to ${time(win[1])}` : 'Nothing for 3h after waking or 3h before bed';
-  $('wakehint').textContent = win ? 'Last food time assumes 8 hours of sleep.' : 'Sets your food window.';
-  put($('wake'), d.wake);
+  $('window').textContent = 'Nothing for 3h after waking or 3h before bed';
   for (const i of [1, 2, 3]) {
     const b = d['b' + i] || {}, lv = all(`[data-live=b${i}]`)[0];
     put($('out' + i), b.out); lv.hidden = !b.done; press(lv, b.live); lv.textContent = b.live ? 'Live' : 'Live?';
@@ -285,7 +283,6 @@ function endBlock(count, live) {
 }
 function toggle(f) {
   const d = day(sel), v = !d[f], p = { [f]: v };
-  if (f === 'up' && v && sel === today && !d.wake) { const t = new Date(now() + 8 * L.H); if (t.getUTCHours() >= 4 && t.getUTCHours() < 10) p.wake = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); }
   sfxTap(v);
   save('d-' + sel, p);
 }
@@ -314,7 +311,8 @@ document.addEventListener('click', e => {
       return save('d-' + sel, { locked: true, bankedAt: now() });
     }
     case 'unlock': return save('d-' + sel, { locked: false });
-    case 'net': return $('deep').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    case 'net':
+    case 'go-b1': return $('deep').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     case 'start': return start(startLens[0]);
     case 'start2': return start(startLens[1]);
     case 'pause': return save('app', { timer: T.paused ? { paused: null, held: (T.held || 0) + now() - T.paused } : { paused: now() } });
@@ -370,7 +368,6 @@ document.addEventListener('input', e => {
   else if (el.id === 'note') run = () => save('d-' + s, { note: v });
   else if (el.id === 'tomorrow') run = () => save('d-' + L.addDays(s, 1), { b1: { out: v } });
   else if (el.id === 'weeknote') { const w = L.weekStart(today); run = () => save('w-' + w, { note: v }); }
-  else if (el.id === 'wake') run = () => save('d-' + s, v ? { wake: v, up: v >= '04:00' && v <= '10:00' } : { wake: null });
   if (!run) return;
   clearTimeout((waits.get(el) || {}).t); waits.set(el, { run, t: setTimeout(() => commit(el), 500) });
 });
